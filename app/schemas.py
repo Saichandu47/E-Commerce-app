@@ -370,3 +370,9 @@ class ReviewResponse(BaseModel):
     model_config = ConfigDict(
         from_attributes=True
     )
+
+
+
+
+class UpdateRole(BaseModel):
+    role: UserRole

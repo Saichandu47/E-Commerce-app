@@ -1,6 +1,6 @@
 from fastapi import APIRouter,Depends
-from schemas import Register,RegisterResponse,Login,RefreshToken
-from dependencies import get_db
+from schemas import Register,RegisterResponse,Login,RefreshToken,UpdateRole
+from dependencies import get_db,get_current_user,get_current_admin
 from sqlalchemy.orm import Session
 from models import User,UserRole
 from sqlalchemy import select
@@ -307,6 +307,50 @@ def logout(
 
    
 
+
+@router.patch("/users/{id}/role")
+def update_role(
+    update: UpdateRole,
+    admin: User = Depends(get_current_admin),
+    db: Session = Depends(get_db)
+):
+
+    if admin is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid request."
+        )
+
+    if admin.id == id:
+        raise HTTPException(
+            status_code=400,
+            detail="cannot change role yourself."
+        )
+
+    stmt = select(User).where(
+        User.id == id
+    )
+
+    db_user = db.scalar(stmt)
+
+    if db_user is None:
+        raise HTTPException(
+            status_code=400,
+            detail="User not found."
+        )
+
+    db_user.role = update.role
+
+    return {
+        "Succesfully updated."
+    }
+
+
+    
+
+    
+
+    
 
 
 
