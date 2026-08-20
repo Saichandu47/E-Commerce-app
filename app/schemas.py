@@ -27,6 +27,8 @@ class RegisterResponse(BaseModel):
     name: str
     email: EmailStr
 
+    model_config = ConfigDict(from_attributes=True)
+
 
 
 class TokenResponse(BaseModel):
@@ -235,6 +237,7 @@ class ProductResponse(BaseModel):
 class ProductImageCreate(BaseModel):
     image_url: str
     is_primary: bool = False
+ 
 
 
 
@@ -242,6 +245,7 @@ class ProductImageResponse(BaseModel):
     id: int
     image_url: str
     is_primary: bool
+    product_id: int
 
     model_config = ConfigDict(
         from_attributes=True
@@ -290,6 +294,7 @@ class CartItemResponse(BaseModel):
 
 class CartResponse(BaseModel):
     id: int
+    user_id: int
     cart_items: list[CartItemResponse]
 
     model_config = ConfigDict(
@@ -320,6 +325,8 @@ class OrderResponse(BaseModel):
     status: str
     ordered_at: datetime
     order_items: list[OrderItemResponse]
+    user_id: int
+    address_id: int
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -366,6 +373,8 @@ class ReviewResponse(BaseModel):
     rating: int
     description: str | None
     created_at: datetime
+    user_id: int
+    product_id: int
 
     model_config = ConfigDict(
         from_attributes=True
@@ -375,4 +384,4 @@ class ReviewResponse(BaseModel):
 
 
 class UpdateRole(BaseModel):
-    role: UserRole
+    role: UserRole | None = None
