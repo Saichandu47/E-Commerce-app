@@ -14,10 +14,10 @@ if admin:
     print("Admin already exists.")
 else:
     admin = User(
-        name="Admin",
-        email="admin@example.com",
+        name="Sai",
+        email="naidud686@gmail.com",
         phone="9999999999",
-        password_hash=hash_password("ChangeMe123!"),
+        password_hash=hash_password("Sai"),
         role=UserRole.ADMIN,
         is_verified=True,
     )

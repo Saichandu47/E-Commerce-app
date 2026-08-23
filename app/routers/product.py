@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from app import schemas
 from app.services import product_service
-from dependencies import (
+from app.dependencies import (
     get_db,
     get_current_admin,
 )

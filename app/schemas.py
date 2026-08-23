@@ -2,7 +2,7 @@ from pydantic import BaseModel,ConfigDict
 from pydantic import EmailStr,Field
 from datetime import datetime
 from enum import Enum
-from models import UserRole,ADDRESS_TYPE
+from app.models import UserRole,ADDRESS_TYPE
 from decimal import Decimal
 
 

@@ -1,4 +1,4 @@
-from database import Base
+from app.database import Base
 from sqlalchemy.orm import Mapped,mapped_column
 from pydantic import EmailStr
 from datetime import datetime

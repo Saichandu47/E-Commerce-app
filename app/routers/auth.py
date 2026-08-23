@@ -1,15 +1,18 @@
 from fastapi import APIRouter,Depends
-from schemas import Register,RegisterResponse,Login,RefreshToken,UpdateRole
-from dependencies import get_db,get_current_user,get_current_admin
+from app.schemas import Register,RegisterResponse,Login,RefreshToken,UpdateRole
+from app.dependencies import get_db,get_current_user,get_current_admin
 from sqlalchemy.orm import Session
-from models import User,UserRole
+from app.models import User,UserRole
 from sqlalchemy import select
 from fastapi import HTTPException,Request
-from security import hash_password,verify_password,create_refresh_token,create_access_token,verify_token
+from app.security import hash_password,verify_password,create_refresh_token,create_access_token,verify_token
 from datetime import datetime
 import secrets
-from redis_client import redis_client
+from app.redis_client import redis_client
 from pydantic import EmailStr
+import os
+from app.utils.email import send_verification_email
+
 
 
 router = APIRouter(
@@ -60,9 +63,14 @@ def register_user(
         db_user.id
     )
 
-    link = f"http://localhost:8000/auth/verify-email?token={token}"
-
-    print(link)
+    link = (
+    f"{os.getenv('APP_URL')}"
+    f"/authentication/verify-email?token={token}"
+    )
+    send_verification_email(
+    email=db_user.email,
+    verification_link=link
+    )
 
     return db_user
 
@@ -202,20 +210,26 @@ def resend_verification(
             detail="Email is aldready veerified."
         )
 
-    token =secrets.token_urlsafe(32)
+    token = secrets.token_urlsafe(32)
 
     redis_client.setex(
-        f"verify:{token}",
-        60 * 15,
-        db_user.id
+    f"verify:{token}",
+    60 * 15,
+    db_user.id
     )
 
-    link = f"http://localhost:8000/auth/verify-email?token={token}"
+    link = (
+    f"{os.getenv('APP_URL')}"
+    f"/authentication/verify-email?token={token}"
+    )
 
-    print(link)
+    send_verification_email(
+    email=db_user.email,
+    verification_link=link
+    )
 
     return {
-        "message": "Verification email sent successfully."
+    "message": "Verification email sent successfully."
     }
 
 
@@ -224,7 +238,11 @@ def resend_verification(
 
 
 @router.post("/refresh")
-def refresh_token(data: RefreshToken,db:Session=Depends(get_db)):
+def refresh_token(
+    data: RefreshToken,
+    db:Session=Depends(get_db),
+    current_user = Depends(get_current_user)
+    ):
 
     payload = verify_token(data.refresh_token)
 
@@ -286,7 +304,8 @@ def refresh_token(data: RefreshToken,db:Session=Depends(get_db)):
 
 @router.post("/logout")
 def logout(
-    refresh_token: str
+    refresh_token: str,
+    current_user = Depends(get_current_user)
 ):
     payload = verify_token(refresh_token)
 

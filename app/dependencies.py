@@ -1,11 +1,11 @@
-from database import SessionLocal
+from app.database import SessionLocal
 from fastapi import Depends,HTTPException
 from fastapi.security import HTTPBearer,HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
-from security import verify_token
-from models import User
+from app.security import verify_token
+from app.models import User
 from sqlalchemy import select
-from schemas import UserRole
+from app.schemas import UserRole
 
 
 def get_db():
@@ -35,7 +35,7 @@ def get_current_user(
             detail="Invalid token"
         )
 
-    email = payload["email"]
+    email = payload["sub"]
 
     stmt = select(User).where(
         User.email == email
@@ -71,7 +71,7 @@ def get_current_admin(
             detail="Invalid token"
         )
 
-    email = payload["email"]
+    email = payload["sub"]
 
     stmt = select(User).where(
         User.email == email
